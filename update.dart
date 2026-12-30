@@ -24,6 +24,9 @@ const _fewestStocks = 1500, _fewestEtfs = 300;
 /// 지난 자료를 얼마나 만들어 둘지.
 const _history = Duration(days: 370);
 
+/// 한 번에 이만큼만 받고 저장합니다. 남은 지난날은 다음에 이어서 받습니다.
+const _budget = Duration(minutes: 20);
+
 typedef Get = Future<String> Function(Uri url);
 typedef Items = Map<String, List<Object>>;
 
@@ -73,7 +76,6 @@ String cleanKey(String text) {
   }
 }
 
-
 String dateKey(DateTime d) => d.toIso8601String().substring(0, 10);
 
 /// 아직 없는 날의 종가표를 새 날부터 받아 두고 latest.json을 고칩니다.
@@ -83,7 +85,9 @@ Future<void> update({
   required DateTime today,
   required DateTime from,
   required Get get,
+  Duration budget = _budget,
 }) async {
+  final watch = Stopwatch()..start();
   final days = Directory('${root.path}/public/days');
   await days.create(recursive: true);
   final closedFile = File('${root.path}/closed.json');
@@ -109,6 +113,10 @@ Future<void> update({
           have.contains(name) ||
           closed.contains(name)) {
         continue;
+      }
+      if (added > 0 && watch.elapsed >= budget) {
+        stdout.writeln('$name부터 그 앞은 다음에 이어서 받습니다.');
+        break;
       }
       final stocks = await _day(_stocks, key, d, get);
       if (stocks.isEmpty) {
