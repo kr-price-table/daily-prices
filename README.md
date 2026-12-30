@@ -12,7 +12,7 @@
 1. GitHub에서 **공개(Public)** 저장소를 만들고 이 폴더의 내용을 올립니다.
 2. Settings → Secrets and variables → Actions → New repository secret. 이름은 `DATA_GO_KR_KEY`, 값은 공공데이터포털의 일반 인증키.
 3. Settings → Pages → Source를 **GitHub Actions**로 바꿉니다.
-4. Actions → 종가표 만들기 → Run workflow. 처음에는 1년 치를 받느라 10분쯤 걸립니다.
+4. Actions → 종가표 만들기 → Run workflow. 처음에는 최근 한 달 치를 받고, 그 뒤로는 날마다 하루치씩 쌓입니다.
 5. `https://아이디.github.io/저장소이름/latest.json`이 열리면 끝입니다.
 
 인증키는 비밀 값(Secret)에만 넣습니다. 파일이나 이슈에 적으면 누구나 볼 수 있습니다.

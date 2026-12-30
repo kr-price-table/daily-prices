@@ -21,8 +21,10 @@ const _rows = 5000;
 /// 이보다 적으면 자료가 덜 올라온 것으로 보고 쓰지 않습니다.
 const _fewestStocks = 1500, _fewestEtfs = 300;
 
-/// 지난 자료를 얼마나 만들어 둘지.
-const _history = Duration(days: 370);
+/// 처음 켤 때 받아 둘 지난 자료. 그 뒤로는 날마다 하나씩 쌓입니다.
+///
+/// 앱은 금액을 적은 날의 종가와 견주므로, 켜기 얼마 전에 적은 금액까지만 있으면 됩니다.
+const _history = Duration(days: 30);
 
 /// 한 번에 이만큼만 받고 저장합니다. 남은 지난날은 다음에 이어서 받습니다.
 const _budget = Duration(minutes: 20);
