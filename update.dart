@@ -35,12 +35,8 @@ class UpdateException implements Exception {
 }
 
 Future<void> main(List<String> args) async {
-  final key = Platform.environment['DATA_GO_KR_KEY']?.trim() ?? '';
-  if (key.isEmpty) {
-    stderr.writeln('비밀 값 DATA_GO_KR_KEY가 없습니다.');
-    exitCode = 1;
-    return;
-  }
+  final key = cleanKey(Platform.environment['DATA_GO_KR_KEY'] ?? '');
+  if (key.isEmpty) return _fail('비밀 값 DATA_GO_KR_KEY가 없습니다.');
   // 한국 날짜.
   final now = DateTime.now().toUtc().add(const Duration(hours: 9));
   final today = DateTime.utc(now.year, now.month, now.day);
@@ -56,10 +52,27 @@ Future<void> main(List<String> args) async {
       get: download,
     );
   } on UpdateException catch (e) {
-    stderr.writeln('중단: ${e.message}');
-    exitCode = 1;
+    _fail(e.message);
   }
 }
+
+/// GitHub의 실행 결과 화면에 까닭이 바로 보이게 적고 실패로 끝냅니다.
+void _fail(String message) {
+  stdout.writeln('::error::$message');
+  exitCode = 1;
+}
+
+/// 붙여 넣다 섞인 빈칸을 빼고, 글자를 바꿔 적은 키(%2B 등)는 원래대로 돌립니다.
+String cleanKey(String text) {
+  final key = text.replaceAll(RegExp(r'\s'), '');
+  if (!key.contains('%')) return key;
+  try {
+    return Uri.decodeComponent(key);
+  } on ArgumentError {
+    return key;
+  }
+}
+
 
 String dateKey(DateTime d) => d.toIso8601String().substring(0, 10);
 
